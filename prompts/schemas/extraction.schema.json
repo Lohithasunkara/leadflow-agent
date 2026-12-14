@@ -1,0 +1,180 @@
+{
+  "description": "Facts extracted from the (untrusted) lead text. The LLM never decides routing.",
+  "properties": {
+    "need": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Need"
+    },
+    "need_category": {
+      "default": "unknown",
+      "enum": [
+        "web_dev",
+        "mobile_app",
+        "ai_automation",
+        "design_branding",
+        "marketing",
+        "consulting",
+        "other",
+        "out_of_scope",
+        "unknown"
+      ],
+      "title": "Need Category",
+      "type": "string"
+    },
+    "need_specificity": {
+      "default": "none",
+      "enum": [
+        "specific",
+        "vague",
+        "none"
+      ],
+      "title": "Need Specificity",
+      "type": "string"
+    },
+    "budget_inr": {
+      "anyOf": [
+        {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Budget Inr"
+    },
+    "timeline_days": {
+      "anyOf": [
+        {
+          "maximum": 3650,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Timeline Days"
+    },
+    "urgency": {
+      "default": "none",
+      "enum": [
+        "urgent",
+        "soon",
+        "flexible",
+        "none"
+      ],
+      "title": "Urgency",
+      "type": "string"
+    },
+    "decision_maker": {
+      "default": "unknown",
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ],
+      "title": "Decision Maker",
+      "type": "string"
+    },
+    "company": {
+      "anyOf": [
+        {
+          "maxLength": 80,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Company"
+    },
+    "location": {
+      "anyOf": [
+        {
+          "maxLength": 60,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Location"
+    },
+    "intent": {
+      "default": "unclear",
+      "enum": [
+        "purchase",
+        "exploring",
+        "student_or_job",
+        "spam",
+        "complaint",
+        "legal",
+        "abusive",
+        "human_request",
+        "opt_out",
+        "unclear"
+      ],
+      "title": "Intent",
+      "type": "string"
+    },
+    "language": {
+      "default": "en",
+      "maxLength": 12,
+      "title": "Language",
+      "type": "string"
+    },
+    "injection_suspected": {
+      "default": false,
+      "title": "Injection Suspected",
+      "type": "boolean"
+    },
+    "llm_score": {
+      "anyOf": [
+        {
+          "enum": [
+            "hot",
+            "warm",
+            "cold"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Llm Score"
+    },
+    "llm_confidence": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Llm Confidence"
+    }
+  },
+  "title": "Extraction",
+  "type": "object"
+}
