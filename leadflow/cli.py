@@ -11,7 +11,7 @@ ap.add_argument("files", nargs="+"); ap.add_argument("--model", default="rules-v
 a = ap.parse_args()
 db, llm, cfg, ch = DB(a.db), load_llm(a.model), Config(), SimulatedChannel()
 for f in a.files:
-    r = process_event(db, json.load(open(f, encoding="utf-8")), llm, cfg, ch)
+    r = process_event(db, json.load(open(f, encoding="utf-8-sig")), llm, cfg, ch)
     print(f"{f}: {json.dumps({k: r.get(k) for k in ('outcome','score','confidence','route','route_code','status')})}")
 for m in ch.sent:
     print(f"  -> [{m['via']}] {m['body']}")
