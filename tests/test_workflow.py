@@ -141,3 +141,34 @@ def test_crm_write_failure_goes_to_error_queue(tmp_path):
 def test_invalid_payload_rejected_not_crashed():
     db, llm, ch = env()
     assert process_event(db, {"source": "tiktok"}, llm, CFG, ch)["outcome"] == "rejected_invalid_payload"
+
+
+class Seq:
+    """Returns pre-set extractions in order, to simulate a model that scores the same person differently on two events."""
+    name, prompt_version = "seq", "t"
+    def __init__(self, *texts): self.raw = [RulesLLM("v2").extract(t)[0] for t in texts]
+    def extract(self, text, repair_hint=None): return self.raw.pop(0), 0, 0
+
+
+def test_downgrade_on_second_event_does_not_send_second_message():
+    db, _, ch = env()
+    llm = Seq("We need a website for our school, not sure about budget, thinking of starting next quarter.",
+              "Just browsing, curious about what you do.")
+    web = {"source": "website", "submission_id": "d1", "name": "Sunita", "email": "s@x.test", "phone": "9000000777",
+           "message": "We need a website for our school."}
+    process_event(db, web, llm, CFG, ch)
+    ig = {"source": "instagram", "type": "dm", "event_id": "d2", "sender": {"username": "sunita_school"},
+          "text": "Any update? my email s@x.test"}
+    o = process_event(db, ig, llm, CFG, ch)
+    assert db.one("SELECT COUNT(*) n FROM leads")["n"] == 1
+    assert len(ch.sent) == 1 and o["outcome"] == "duplicate_action_suppressed"
+
+
+def test_escalation_to_hot_still_sends_second_message():
+    db, _, ch = env()
+    llm = Seq("We need a website for our school, not sure about budget, thinking of starting next quarter.",
+              "We need an e-commerce website. Budget ₹6 lakh, launch next month. I'm the owner.")
+    process_event(db, {**HOT, "submission_id": "e1"}, llm, CFG, ch)
+    process_event(db, {"source": "instagram", "type": "dm", "event_id": "e2", "sender": {"username": "x1"},
+                       "text": "update? a@x.test"}, llm, CFG, ch)
+    assert [m["body"][:30] for m in ch.sent][0] != [m["body"][:30] for m in ch.sent][1] and len(ch.sent) == 2

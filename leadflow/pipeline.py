@@ -10,6 +10,7 @@ from .statemachine import transition
 
 ROUTE_TEMPLATE = {"book_meeting": "hot_booking", "warm_followup": "warm_followup", "nurture": "cold_nurture"}
 DOWNGRADE = {"hot": "warm", "warm": "cold", "cold": "cold"}
+RANK = {"park": 0, "nurture": 1, "warm_followup": 2, "book_meeting": 3}   # only escalations may trigger a new message
 
 
 def _resolve_lead(db, ln):
@@ -134,7 +135,7 @@ def _run_workflow(db, lead_id, ln, llm, cfg, channel):
     if route == "human_review":
         actions.handover(db, lead_id, rcode, summary)
         return finish("handed_over")
-    if prev_action == route and prev_status in ("FOLLOWUP_SENT", "PARKED"):   # same decision as before: don't re-send
+    if prev_action in RANK and RANK[route] <= RANK[prev_action] and prev_status in ("FOLLOWUP_SENT", "PARKED"):   # same decision as before: don't re-send
         transition(db, lead_id, prev_status, "duplicate action suppressed")
         db.hist(lead_id, "duplicate_action_suppressed", {"route": route})
         return finish("duplicate_action_suppressed")
